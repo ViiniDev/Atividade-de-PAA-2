@@ -6,6 +6,8 @@ Estudo e implementacao do artigo:
 Xiaojun Yang, Lin Guo, Lanxiang Li e Feiyu Xiao. MLMI 2022, ACM.  
 DOI: <https://doi.org/10.1145/3568199.3568212>
 
+Repositório do projeto: <https://github.com/ViiniDev/Atividade-de-PAA-2>
+
 Este projeto contem o artigo escolhido, o relatorio em LaTeX no template AJCEAM,
 uma implementacao em Python do algoritmo guloso aproximado para cobertura de
 vertices e uma apresentacao em Beamer.
