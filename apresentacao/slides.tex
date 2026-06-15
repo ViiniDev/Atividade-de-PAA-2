@@ -1,0 +1,207 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+\title[Método Guloso em Vertex Cover]{An Improved Approximate Greedy Algorithm for Vertex Covering}
+\author{Vinícius Wanderley Arruda}
+\institute{Projeto e Análise de Algoritmos \\ Prof. Warley Gramacho}
+\date{16 de junho de 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Artigo Escolhido}
+  \textbf{An Improved Approximate Greedy Algorithm for Vertex Covering}
+
+  \vspace{0.35cm}
+  \begin{itemize}
+    \item Autores: Xiaojun Yang, Lin Guo, Lanxiang Li e Feiyu Xiao.
+    \item Publicado no MLMI 2022, pela ACM.
+    \item DOI: 10.1145/3568199.3568212.
+    \item Tema: algoritmo guloso aproximado para cobertura de vértices.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Problema}
+  \begin{itemize}
+    \item Entrada: grafo não direcionado $G=(V,E)$.
+    \item Objetivo: escolher vértices que cubram todas as arestas.
+    \item Uma aresta está coberta se pelo menos uma de suas pontas foi escolhida.
+    \item A versão mínima busca usar a menor quantidade possível de vértices.
+  \end{itemize}
+
+  \vspace{0.25cm}
+  \[
+    \forall (u,v) \in E,\quad u \in C \text{ ou } v \in C
+  \]
+\end{frame}
+
+\begin{frame}{Método Guloso}
+  \begin{block}{Ideia central}
+    Construir a solução passo a passo, escolhendo em cada etapa a alternativa que parece melhor naquele momento.
+  \end{block}
+
+  \begin{itemize}
+    \item Melhor escolha local: vértice com maior grau atual.
+    \item Critério de otimização: cobrir o maior número de arestas por escolha.
+    \item Limite: a melhor escolha local pode não gerar a melhor solução global.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Funcionamento do Algoritmo}
+  \begin{enumerate}
+    \item Calcular o grau dos vértices no grafo restante.
+    \item Escolher o vértice de maior grau.
+    \item Adicionar esse vértice na cobertura.
+    \item Remover todas as arestas incidentes a ele.
+    \item Recalcular os graus.
+    \item Repetir até não restar aresta descoberta.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exemplo de Escolha}
+  \begin{itemize}
+    \item Se um vértice tem grau 5, ele toca 5 arestas.
+    \item Escolher esse vértice cobre essas 5 arestas imediatamente.
+    \item Depois disso, essas arestas saem do problema.
+    \item Os graus dos vértices restantes mudam.
+  \end{itemize}
+
+  \vspace{0.3cm}
+  \centering
+  \textbf{Escolher maior grau} $\rightarrow$ \textbf{cobrir arestas} $\rightarrow$ \textbf{atualizar grafo}
+\end{frame}
+
+\begin{frame}{Implementação Desenvolvida}
+  \begin{itemize}
+    \item Linguagem: Python.
+    \item Arquivo principal: \texttt{codigo/vertex\_cover\_guloso.py}.
+    \item Entrada: lista de arestas ou grafo gerado.
+    \item Saída: cobertura encontrada, iterações e figura do grafo.
+    \item Também há comparação com força bruta para grafos pequenos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Demonstração Prática}
+  \centering
+  \includegraphics[width=0.58\textwidth]{demo_vertex_cover.png}
+
+  \vspace{0.15cm}
+  \small Vértices em destaque foram escolhidos pelo algoritmo guloso.
+\end{frame}
+
+\begin{frame}{Resultado da Demonstração}
+  \begin{itemize}
+    \item Cobertura gulosa encontrada: \texttt{e, i, a, c, h}.
+    \item Tamanho da cobertura gulosa: 5.
+    \item A verificação confirmou que todas as arestas foram cobertas.
+    \item A força bruta encontrou uma cobertura ótima também de tamanho 5.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados do Artigo Base}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{p{0.25\textwidth}p{0.23\textwidth}p{0.34\textwidth}}
+      \toprule
+      \textbf{Experimento} & \textbf{Iterações} & \textbf{Resultado reportado} \\
+      \midrule
+      Grafo com 13 vértices & 7 & Cobertura aproximada: \texttt{e,h,i,c,f,a,d} \\
+      \midrule
+      Grafo com 7 vértices & 3 & Os autores afirmam que a solução ótima é encontrada \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Comparação com Minha Implementação}
+  \begin{table}
+    \centering
+    \scriptsize
+    \begin{tabular}{p{0.24\textwidth}p{0.19\textwidth}p{0.15\textwidth}p{0.28\textwidth}}
+      \toprule
+      \textbf{Fonte} & \textbf{Entrada} & \textbf{Iterações} & \textbf{Resultado} \\
+      \midrule
+      Artigo base & 13 vértices & 7 & Cobertura aproximada de tamanho 7 \\
+      \midrule
+      Artigo base & 7 vértices & 3 & Solução ótima, segundo os autores \\
+      \midrule
+      Meu código: exemplo & 9 vértices, 14 arestas & 5 & Guloso tamanho 5; ótimo tamanho 5 \\
+      \midrule
+      Meu código: contraexemplo & 7 vértices, 5 arestas & 4 & Guloso tamanho 4; ótimo tamanho 3 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{O Que a Comparação Mostra}
+  \begin{itemize}
+    \item O comportamento principal foi reproduzido: escolher maior grau, cobrir arestas e atualizar o grafo.
+    \item No exemplo principal, a heurística gulosa encontrou uma cobertura com o mesmo tamanho da ótima.
+    \item No contraexemplo, a heurística foi rápida, mas não encontrou a cobertura mínima.
+    \item Isso confirma a ideia do artigo: o algoritmo é eficiente, porém aproximado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitação do Guloso}
+  \centering
+  \includegraphics[width=0.54\textwidth]{contraexemplo_vertex_cover.png}
+
+  \vspace{0.15cm}
+  \small Neste exemplo, o guloso usa 4 vértices, mas existe cobertura ótima com 3.
+\end{frame}
+
+\begin{frame}{Eficiência}
+  \begin{itemize}
+    \item Implementação simples: recalcula graus a cada iteração.
+    \item Custo aproximado: $O(|V| \cdot |E|)$.
+    \item A força bruta é exponencial e só serve para grafos pequenos.
+    \item O artigo melhora a organização dos dados para atualizar apenas partes afetadas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Comparação Entre Métodos}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{p{0.25\textwidth}p{0.30\textwidth}p{0.28\textwidth}}
+      \toprule
+      \textbf{Método} & \textbf{Vantagem} & \textbf{Limitação} \\
+      \midrule
+      Guloso & Simples e rápido & Pode não ser ótimo \\
+      Força bruta & Encontra o ótimo & Exponencial \\
+      Artigo & Atualiza estrutura do grafo & Continua aproximado \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Conclusão}
+  \begin{itemize}
+    \item O artigo aplica diretamente o método guloso.
+    \item A escolha local é o vértice de maior grau.
+    \item O algoritmo gera rapidamente uma cobertura válida.
+    \item A implementação mostra eficiência, funcionamento e limitações.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Perguntas}
+  \centering
+  \Large Obrigado!
+\end{frame}
+
+\end{document}

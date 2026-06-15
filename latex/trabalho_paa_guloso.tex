@@ -1,0 +1,312 @@
+\documentclass[tcc1]{uftex}
+
+\usepackage[alf,abnt-emphasize=bf]{abntex2cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keywordstyle=\bfseries\color{blue!50!black},
+  commentstyle=\itshape\color{green!40!black}
+}
+
+\begin{document}
+
+\title{An Improved Approximate Greedy Algorithm for Vertex Covering}
+\author{Vinicius Wanderley}{Arruda}
+\advisor{Prof.}{Warley}{Gramacho}{}
+\department{CC}
+\class{Projeto e Analise de Algoritmos}
+\date{16}{06}{2026}
+
+\keyword{Metodo guloso}
+\keyword{Cobertura de vertices}
+\keyword{Grafo}
+\keyword{Algoritmo aproximado}
+\keyword{Analise de algoritmos}
+
+\foreignkeyword{Greedy method}
+\foreignkeyword{Vertex cover}
+\foreignkeyword{Graph}
+\foreignkeyword{Approximation algorithm}
+\foreignkeyword{Algorithm analysis}
+
+\maketitle
+\frontmatter
+
+\begin{abstract}
+Este trabalho reescreve e discute o artigo ``An Improved Approximate Greedy Algorithm for Vertex Covering'', de Yang et al. O problema abordado e a cobertura minima de vertices em grafos, no qual se busca escolher o menor conjunto possivel de vertices capaz de cobrir todas as arestas. Como esse problema pertence a classe dos problemas computacionalmente dificeis, o artigo utiliza uma estrategia gulosa aproximada: a cada iteracao, escolhe-se o vertice com maior grau no grafo restante, adiciona-se esse vertice ao conjunto de cobertura e removem-se as arestas ja cobertas. A implementacao desenvolvida em Python reproduz essa ideia, mostra a evolucao das escolhas locais, verifica se todas as arestas foram cobertas e compara o resultado guloso com uma solucao exata por forca bruta em grafos pequenos. Os resultados demonstram a eficiencia e a simplicidade da abordagem, mas tambem evidenciam sua principal limitacao: por tomar decisoes locais, o algoritmo pode produzir uma cobertura maior que a otima.
+\end{abstract}
+
+\begin{foreignabstract}
+This work rewrites and discusses the paper ``An Improved Approximate Greedy Algorithm for Vertex Covering'', by Yang et al. The addressed problem is the minimum vertex cover problem in graphs, whose goal is to select the smallest possible set of vertices that covers every edge. Since this problem is computationally hard, the paper adopts an approximate greedy strategy: at each iteration, the algorithm selects the vertex with the highest degree in the remaining graph, adds it to the cover set, and removes the edges already covered by that vertex. The Python implementation developed for this assignment reproduces this idea, records each local choice, verifies whether all edges were covered, and compares the greedy result with an exact brute-force solution for small graphs. The results show the efficiency and simplicity of the approach, while also highlighting its main limitation: because it makes local decisions, the algorithm may produce a cover larger than the optimal one.
+\end{foreignabstract}
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Introducao}
+
+O metodo guloso e uma tecnica de projeto de algoritmos em que a solucao e construida passo a passo. Em cada passo, o algoritmo escolhe a alternativa que parece melhor naquele momento, sem voltar para revisar escolhas anteriores. Essa estrategia costuma gerar algoritmos simples e eficientes, mas nem sempre garante a melhor solucao global.
+
+O artigo escolhido para esta atividade, de \citeonline{yang2022vertexcovering}, aplica uma estrategia gulosa ao problema de cobertura de vertices, conhecido em ingles como \textit{Vertex Cover}. O objetivo e encontrar um conjunto de vertices capaz de tocar todas as arestas de um grafo. Quando esse conjunto tem o menor tamanho possivel, ele e chamado de cobertura minima de vertices.
+
+Este artigo se encaixa na atividade porque a decisao principal do algoritmo e claramente gulosa: a cada iteracao, o vertice de maior grau e escolhido como a melhor decisao local. A escolha busca cobrir o maior numero possivel de arestas naquele momento, reduzindo rapidamente o grafo restante.
+
+\chapter{Conceitos Necessarios}
+
+\section{Grafo}
+
+Um grafo e uma estrutura composta por vertices e arestas. Os vertices representam objetos, entidades ou pontos. As arestas representam conexoes entre pares de vertices. Por exemplo, em uma rede de computadores, os vertices podem ser computadores e as arestas podem ser conexoes entre eles.
+
+Neste trabalho, consideramos grafos nao direcionados. Isso significa que uma aresta entre $a$ e $b$ nao tem sentido unico: ela simplesmente conecta os dois vertices.
+
+\section{Grau de um Vertice}
+
+O grau de um vertice e a quantidade de arestas incidentes nele. Se um vertice esta ligado a cinco outros vertices, seu grau e cinco. No algoritmo estudado, o grau e a informacao central para a escolha gulosa.
+
+Quando o algoritmo escolhe um vertice e remove as arestas cobertas por ele, os graus dos vertices vizinhos mudam. Por isso, o grau precisa ser recalculado a cada iteracao sobre o grafo restante.
+
+\section{Cobertura de Vertices}
+
+Uma cobertura de vertices e um conjunto de vertices tal que toda aresta do grafo possui pelo menos uma de suas extremidades dentro desse conjunto. Em outras palavras, para cada aresta $(u, v)$, pelo menos $u$ ou $v$ deve ter sido escolhido.
+
+A cobertura minima de vertices busca fazer isso com a menor quantidade possivel de vertices. Esse problema e dificil porque, em grafos maiores, testar todas as combinacoes possiveis de vertices se torna inviavel.
+
+\section{Algoritmo Aproximado}
+
+Um algoritmo aproximado tenta produzir uma boa solucao em tempo viavel, mesmo quando encontrar a solucao otima exata e caro demais. No caso do artigo, o algoritmo guloso nao promete sempre encontrar a menor cobertura possivel, mas busca encontrar rapidamente uma cobertura valida e pequena.
+
+\chapter{Problema e Artigo Base}
+
+O problema de entrada pode ser definido como um grafo $G=(V,E)$, onde $V$ e o conjunto de vertices e $E$ e o conjunto de arestas. O objetivo e encontrar um subconjunto $C \subseteq V$ tal que:
+
+\begin{equation}
+\forall (u,v) \in E, \quad u \in C \quad \text{ou} \quad v \in C.
+\end{equation}
+
+O conjunto $C$ e uma cobertura de vertices. A versao minima do problema busca minimizar $|C|$.
+
+O artigo de \citeonline{yang2022vertexcovering} apresenta uma melhoria de implementacao para uma abordagem gulosa aproximada. A ideia e representar o grafo por estruturas de nos e arestas, manter informacoes de vizinhanca e grau, selecionar o vertice de maior grau, reconstruir o grafo restante e repetir o processo ate que todas as arestas sejam cobertas.
+
+\chapter{Descricao do Algoritmo}
+
+O codigo-fonte desenvolvido para esta reescrita esta localizado na pasta \texttt{codigo/} deste projeto \cite{arruda2026guloso}. A implementacao reproduz a estrutura gulosa descrita no artigo, com relatorio de iteracoes e comparacao com uma solucao exata em grafos pequenos.
+
+\section{Criterio Guloso}
+
+O criterio guloso e escolher, em cada iteracao, o vertice com maior grau no grafo restante. Essa escolha e intuitiva: um vertice de grau alto toca muitas arestas. Portanto, ao escolhe-lo, varias arestas sao cobertas de uma vez.
+
+Essa e a melhor escolha local segundo o criterio adotado. Porem, ela nao necessariamente e a melhor escolha global. Um vertice pode cobrir muitas arestas agora, mas forcar escolhas ruins nas proximas iteracoes.
+
+\section{Estruturas de Dados}
+
+O artigo descreve um modelo de dados com informacoes de vertices e arestas. Cada no guarda seu identificador, seu grau, seus vertices vizinhos e suas arestas vizinhas. A estrutura global do grafo tambem guarda a lista de nos, a lista de arestas e o indice do no com maior grau.
+
+Na implementacao desenvolvida, essa ideia foi adaptada para Python usando:
+
+\begin{itemize}
+  \item um conjunto de arestas normalizadas, como \texttt{("a", "b")};
+  \item um dicionario de graus recalculado a cada iteracao;
+  \item uma lista de vertices escolhidos para formar a cobertura;
+  \item um historico das iteracoes, contendo vertice escolhido, grau, arestas cobertas e arestas restantes.
+\end{itemize}
+
+\section{Passos do Algoritmo}
+
+O algoritmo pode ser descrito pelos seguintes passos:
+
+\begin{enumerate}
+  \item Construir a estrutura do grafo a partir da lista de arestas.
+  \item Calcular o grau atual de cada vertice.
+  \item Selecionar o vertice com maior grau.
+  \item Adicionar esse vertice ao conjunto de cobertura.
+  \item Remover do grafo todas as arestas incidentes ao vertice escolhido.
+  \item Atualizar os graus dos vertices restantes.
+  \item Repetir o processo ate que nao exista mais aresta descoberta.
+\end{enumerate}
+
+Quando o conjunto de arestas restantes fica vazio, significa que todas as arestas do grafo original foram cobertas. O conjunto de vertices escolhidos e entao retornado como solucao aproximada.
+
+\section{Pseudocodigo}
+
+\begin{lstlisting}[caption={Pseudocodigo do algoritmo guloso para cobertura de vertices.}]
+entrada: grafo G=(V,E)
+C <- conjunto vazio
+E_restantes <- E
+
+enquanto E_restantes nao estiver vazio:
+    calcular o grau de cada vertice em E_restantes
+    v <- vertice com maior grau atual
+    adicionar v em C
+    remover de E_restantes toda aresta incidente em v
+
+retornar C
+\end{lstlisting}
+
+\chapter{Implementacao Desenvolvida}
+
+A implementacao foi desenvolvida em Python no arquivo \texttt{codigo/vertex\_cover\_guloso.py}. O programa permite executar tres tipos de entrada: um exemplo didatico inspirado no artigo, um contraexemplo para mostrar limitacao do guloso e um grafo aleatorio.
+
+\section{Trecho Principal}
+
+O trecho abaixo resume a funcao principal do algoritmo guloso implementado.
+
+\begin{lstlisting}[language=Python,caption={Funcao principal da cobertura gulosa por maior grau.}]
+def cobertura_gulosa_por_maior_grau(arestas):
+    restantes = normalizar_arestas(arestas)
+    cobertura = []
+
+    while restantes:
+        graus = calcular_graus(restantes)
+        vertice, grau = max(graus.items(), key=lambda item: (item[1], item[0]))
+        cobertas = [edge for edge in restantes if vertice in edge]
+        restantes.difference_update(cobertas)
+        cobertura.append(vertice)
+
+    return cobertura
+\end{lstlisting}
+
+\section{Exemplo Pratico}
+
+Na execucao padrao, o programa usa um grafo didatico inspirado no artigo. A cada iteracao, o algoritmo escolhe o vertice de maior grau atual, cobre suas arestas incidentes e recalcula os graus.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figuras/demo_vertex_cover.png}
+  \caption{Grafo de demonstracao com vertices escolhidos pelo metodo guloso em destaque.}
+  \label{fig:demo-vertex-cover}
+\end{figure}
+
+Na demonstracao gerada, o algoritmo escolheu os vertices \texttt{e}, \texttt{i}, \texttt{a}, \texttt{c} e \texttt{h}. A cobertura possui tamanho 5 e cobre todas as arestas do grafo. Para esse exemplo, a comparacao por forca bruta tambem encontrou uma cobertura otima de tamanho 5.
+
+\section{Comparacao com Solucao Exata}
+
+Para grafos pequenos, foi implementada uma funcao de forca bruta que testa subconjuntos de vertices ate encontrar uma cobertura minima. Essa funcao nao e usada como solucao principal porque seu custo cresce exponencialmente, mas e util para comparar o resultado guloso em exemplos pequenos.
+
+O programa tambem possui um contraexemplo no qual a escolha local do guloso nao atinge o otimo global.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figuras/contraexemplo_vertex_cover.png}
+  \caption{Contraexemplo em que o metodo guloso encontra cobertura de tamanho 4, enquanto a otima tem tamanho 3.}
+  \label{fig:contraexemplo}
+\end{figure}
+
+Nesse contraexemplo, o algoritmo guloso retorna uma cobertura com 4 vertices. A forca bruta mostra que existe uma cobertura otima com apenas 3 vertices. Isso demonstra a limitacao classica do metodo guloso: uma escolha local aparentemente boa pode nao levar a melhor solucao global.
+
+\section{Comparacao com os Resultados do Artigo}
+
+O artigo base apresenta dois experimentos principais. No primeiro, os autores usam um grafo nao direcionado com 13 vertices. A execucao registrada no artigo seleciona os vertices \texttt{e}, \texttt{h}, \texttt{i}, \texttt{c}, \texttt{f}, \texttt{a} e \texttt{d}, totalizando 7 iteracoes. No segundo experimento, com 7 vertices, os autores afirmam que o algoritmo encontra a solucao otima em 3 iteracoes.
+
+A implementacao deste trabalho nao usa exatamente os mesmos grafos das figuras do artigo, pois o PDF nao fornece uma lista textual completa das arestas. Por isso, foram usados grafos didaticos para demonstrar o mesmo comportamento algoritmico: escolha do vertice de maior grau, remocao das arestas cobertas e repeticao ate que nao reste nenhuma aresta descoberta.
+
+\begin{table}[H]
+\centering
+\caption{Comparacao entre os resultados do artigo e da implementacao desenvolvida.}
+\label{tab:comparacao-resultados}
+\begin{tabular}{p{0.22\textwidth}p{0.21\textwidth}p{0.16\textwidth}p{0.29\textwidth}}
+\toprule
+\textbf{Fonte} & \textbf{Entrada} & \textbf{Iteracoes} & \textbf{Resultado observado} \\
+\midrule
+Artigo base, experimento 1 & Grafo com 13 vertices & 7 & Cobertura aproximada registrada como \texttt{e,h,i,c,f,a,d}. \\
+\midrule
+Artigo base, experimento 2 & Grafo com 7 vertices & 3 & Segundo os autores, encontra a solucao otima. \\
+\midrule
+Implementacao, exemplo principal & 9 vertices e 14 arestas & 5 & Cobertura gulosa de tamanho 5; a forca bruta tambem encontrou otimo de tamanho 5. \\
+\midrule
+Implementacao, contraexemplo & 7 vertices e 5 arestas & 4 & Cobertura gulosa de tamanho 4; a solucao otima tem tamanho 3. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Essa comparacao mostra dois pontos importantes. Primeiro, a implementacao reproduz o comportamento esperado do artigo: a cada iteracao, uma escolha local reduz o grafo restante e produz uma cobertura valida. Segundo, o contraexemplo reforca a propria limitacao discutida no artigo: em alguns grafos, a decisao gulosa pode convergir rapidamente, mas parar em uma solucao aproximada, e nao necessariamente minima.
+
+\chapter{Analise de Eficiencia}
+
+Se o algoritmo recalcula todos os graus a cada iteracao, o custo de uma iteracao e proporcional ao numero de arestas restantes. No pior caso, podem ocorrer varias iteracoes, ate no maximo $|V|$. Assim, uma implementacao simples pode ser analisada como:
+
+\begin{equation}
+O(|V| \cdot |E|).
+\end{equation}
+
+Apesar disso, na pratica o algoritmo costuma reduzir rapidamente o numero de arestas, pois cada vertice escolhido cobre todas as arestas incidentes a ele. O artigo busca melhorar essa execucao usando uma organizacao mais eficiente das informacoes de vizinhanca e graus, evitando processamento desnecessario sobre partes do grafo que nao foram afetadas pela escolha atual.
+
+Em comparacao, a solucao exata por forca bruta testa combinacoes de vertices e possui custo exponencial. Ela e adequada apenas para grafos pequenos e foi usada neste trabalho somente como referencia para avaliar a qualidade da resposta gulosa.
+
+\chapter{Comparacoes, Otimizacoes e Limitacoes}
+
+A principal comparacao implementada neste trabalho e entre:
+
+\begin{itemize}
+  \item a heuristica gulosa por maior grau, que e rapida e aproximada;
+  \item a busca exata por forca bruta, que encontra o otimo, mas so e viavel em grafos pequenos.
+\end{itemize}
+
+O artigo destaca que a abordagem gulosa converge rapidamente para uma cobertura valida. Essa e sua principal vantagem: ela troca garantia de otimalidade por simplicidade e velocidade.
+
+Como otimizacao, o artigo organiza o grafo de forma que seja possivel atualizar apenas os vertices e arestas afetados pela escolha atual. Em vez de reconstruir tudo do zero de maneira ingenua, a estrutura mantem listas de vizinhos, arestas incidentes e o indice do vertice de maior grau. A implementacao deste trabalho reproduz o comportamento do algoritmo e registra suas etapas, mas usa recalculo simples dos graus para manter o codigo mais claro e didatico.
+
+A principal limitacao e que o metodo guloso pode cair em otimo local. O algoritmo sempre escolhe o vertice que cobre mais arestas naquele instante, mas essa decisao pode deixar arestas restantes distribuidas de uma forma que exija mais vertices depois. Por isso, a solucao final e aproximada.
+
+\begin{table}[H]
+\centering
+\caption{Resumo das comparacoes usadas no trabalho.}
+\label{tab:comparacao}
+\begin{tabular}{p{0.25\textwidth}p{0.30\textwidth}p{0.32\textwidth}}
+\toprule
+\textbf{Metodo} & \textbf{Vantagem} & \textbf{Limitacao} \\
+\midrule
+Guloso por maior grau & Rapido, simples e facil de implementar. & Pode retornar cobertura maior que a otima. \\
+\midrule
+Forca bruta exata & Encontra a cobertura minima. & Custo exponencial, inviavel para grafos grandes. \\
+\midrule
+Versao otimizada do artigo & Atualiza estruturas afetadas pela escolha atual. & Continua sendo uma heuristica aproximada. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Como Executar}
+
+Para executar a implementacao, use os comandos abaixo:
+
+\begin{lstlisting}[language=bash,caption={Comandos para executar a implementacao.}]
+cd E:\PAA\GULOSO\codigo
+python -m pip install -r requirements.txt
+python vertex_cover_guloso.py
+\end{lstlisting}
+
+Para executar o contraexemplo:
+
+\begin{lstlisting}[language=bash,caption={Execucao do contraexemplo.}]
+python vertex_cover_guloso.py --exemplo contraexemplo --saida resultados\contraexemplo_vertex_cover.png
+\end{lstlisting}
+
+Para gerar um grafo aleatorio:
+
+\begin{lstlisting}[language=bash,caption={Execucao com grafo aleatorio.}]
+python vertex_cover_guloso.py --exemplo aleatorio --vertices 10 --probabilidade 0.30 --semente 7
+\end{lstlisting}
+
+\chapter{Conclusao}
+
+O artigo escolhido apresenta uma aplicacao direta do metodo guloso ao problema de cobertura de vertices. A melhor escolha local e definida pelo maior grau atual do grafo. Ao escolher esse vertice, o algoritmo cobre varias arestas de uma vez e reduz rapidamente o problema restante.
+
+A implementacao desenvolvida demonstrou o funcionamento da tecnica em exemplos praticos, registrando cada iteracao e comparando o resultado com uma solucao exata para grafos pequenos. A comparacao mostrou tanto a vantagem quanto a limitacao do metodo: ele e simples e eficiente, mas pode produzir uma solucao maior que a otima.
+
+Assim, o trabalho atende ao objetivo da atividade ao integrar o estudo teorico do metodo guloso com a implementacao de um algoritmo descrito em artigo cientifico recente.
+
+\backmatter
+
+\bibliography{referencias}
+
+\end{document}

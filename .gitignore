@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.brf
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.zip
+*.rar
+latex/build/
+apresentacao/build/
